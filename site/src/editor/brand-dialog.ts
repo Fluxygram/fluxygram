@@ -88,15 +88,31 @@ export async function openBrandDialog(diagram: Diagram, toast: (text: string, ms
 
   const save = h('button', { type: 'button', class: 'ed-btn ed-btn-primary', onclick: async () => {
     save.disabled = true;
-    const r = await api('/brand', { method: 'PUT', body: JSON.stringify({ brand }) });
-    save.disabled = false;
+    let r: Response;
+    try {
+      r = await api('/brand', { method: 'PUT', body: JSON.stringify({ brand }) });
+    } catch {
+      return toast(t('cloud.error'));
+    } finally {
+      save.disabled = false;
+    }
     if (r.status === 402) return toast(t('pro.historyReason'));
     if (!r.ok) return toast(t('cloud.error'));
     toast(t('brand.saved'), 4000);
     close();
   } }, t('brand.save'));
   const reset = h('button', { type: 'button', class: 'ed-btn', onclick: async () => {
-    await api('/brand', { method: 'DELETE' });
+    // Solo se limpia la vista previa si el servidor confirmó el borrado.
+    reset.disabled = true;
+    let r: Response;
+    try {
+      r = await api('/brand', { method: 'DELETE' });
+    } catch {
+      return toast(t('cloud.error'));
+    } finally {
+      reset.disabled = false;
+    }
+    if (!r.ok) return toast(t('cloud.error'));
     Object.assign(brand, DEFAULT_BRAND);
     delete brand.logo;
     preview.removeAttribute('style');
