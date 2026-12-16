@@ -76,6 +76,14 @@ That's a complete diagram. With no steps, it uses the default motion of its type
 
 You can switch a diagram's type at any time without losing its nodes and connections.
 
+## Showcase: professional animated diagrams
+
+Create stunning, professional-grade animated diagrams for articles and presentations. Fluxygram brings static concepts to life with smooth animations: blocks appear in order, particles travel along connections and the camera follows the story.
+
+- See a [sequence diagram](https://fluxygram.app/examples/sequence) in motion, or browse the [gallery](https://fluxygram.app/gallery) for every type.
+- Presenting? Open the diagram full screen with [presentation mode](#editor-and-presentation-mode).
+- Writing an article or docs? Use the [markdown plugins](packages/markdown) or share a diagram as a single self-contained HTML file.
+
 ## Telling the story
 
 Each step says what changes:
@@ -241,6 +249,7 @@ Details in [LICENSE.md](LICENSE.md).
 **Diagramas que se explican solos.** Describes cualquier cosa en un JSON y Fluxygram la dibuja y la cuenta paso a paso, con movimiento que ayuda a entender.
 
 - **Siete tipos de diagrama:** `flow` (procesos y decisiones), `architecture` (sistemas por capas), `timeline` (historia y roadmaps), `tree` (jerarquías), `cycle` (ciclos), `sequence` (quién le habla a quién, en orden) y `mindmap` (ideas alrededor de un tema). Cada uno se mueve a su manera, y se puede cambiar de tipo sin perder el contenido.
+- **Vitrina: diagramas animados profesionales.** Crea diagramas animados de nivel profesional para artículos y presentaciones. Fluxygram da vida a los conceptos estáticos con animaciones fluidas. Mira un [diagrama de secuencia](https://fluxygram.app/ejemplos/sequence) en movimiento o recorre la [galería](https://fluxygram.app/gallery).
 - **Pasos opcionales:** sin ellos, el diagrama usa el movimiento de su tipo. Con ellos decides qué aparece, por dónde viaja la partícula, qué se resalta, a dónde va la cámara, los estados (éxito, error, advertencia, en progreso) en bloques y conexiones, el texto de cada paso y su duración.
 - **Editor visual** en [fluxygram.app/play](https://fluxygram.app/play): arrastras bloques, los conectas, armas la historia paso a paso y compartes un link, descargas el JSON o exportas un HTML. Todo pasa en tu navegador.
 - **Modo presentación:** el diagrama a pantalla completa para tu público y, con la tecla <kbd>N</kbd>, una segunda ventana con tus notas, el siguiente paso y un cronómetro.
