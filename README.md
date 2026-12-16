@@ -148,6 +148,45 @@ Docs sites (Docusaurus, Astro, Starlight, VitePress, Next.js MDX) and Obsidian: 
 
 The component picks English or Spanish from the page or browser language (the `lang` attribute wins when set).
 
+## Usage examples
+
+**Render a diagram from a file** with `@fluxygram/element`:
+
+```js
+import '@fluxygram/element'; // registers <fluxy-gram>
+```
+
+```html
+<fluxy-gram src="/diagrams/order.flux.json" theme="light"></fluxy-gram>
+```
+
+**Set the diagram from code** and react to each step:
+
+```js
+import '@fluxygram/element';
+
+const el = document.querySelector('fluxy-gram');
+el.diagram = {
+  type: 'flow',
+  nodes: [{ id: 'a', label: 'Start' }, { id: 'b', label: 'Done' }],
+  edges: [{ from: 'a', to: 'b' }],
+};
+el.addEventListener('fluxy-step', (e) => console.log(e.detail.index, e.detail.count));
+```
+
+**Give an AI agent the tools to write diagrams** with `@fluxygram/mcp`. Add it to your MCP client's configuration:
+
+```json
+{ "mcpServers": { "fluxygram": { "command": "npx", "args": ["-y", "@fluxygram/mcp"] } } }
+```
+
+Or serve it from your own Worker, Deno or Bun server:
+
+```js
+import { handleHttp } from '@fluxygram/mcp';
+export default { fetch: (req) => handleHttp(req) };
+```
+
 ## For agents
 
 The skill in [`skills/fluxygram`](skills/fluxygram) teaches an agent the format, how to pick the diagram type and how to write good steps, plus a recipe for diagramming a whole codebase.
@@ -210,6 +249,36 @@ Details in [LICENSE.md](LICENSE.md).
 - **Documentación** completa en [docs.fluxygram.app/es](https://docs.fluxygram.app/es/), con ejemplos en vivo de cada tipo.
 - **Paquetes en npm:** `@fluxygram/element` (el componente), `@fluxygram/core` (el formato) y `fluxygram` (un solo archivo para usar desde un CDN).
 - El sitio y el componente se muestran en inglés o español según el idioma del navegador.
+
+### Ejemplos de uso
+
+Dibujar un diagrama desde un archivo con `@fluxygram/element`:
+
+```js
+import '@fluxygram/element'; // registra <fluxy-gram>
+```
+
+```html
+<fluxy-gram src="/diagrams/order.flux.json" theme="light"></fluxy-gram>
+```
+
+Definir el diagrama desde código y escuchar cada paso:
+
+```js
+const el = document.querySelector('fluxy-gram');
+el.diagram = {
+  type: 'flow',
+  nodes: [{ id: 'a', label: 'Inicio' }, { id: 'b', label: 'Listo' }],
+  edges: [{ from: 'a', to: 'b' }],
+};
+el.addEventListener('fluxy-step', (e) => console.log(e.detail.index, e.detail.count));
+```
+
+Darle a un agente de IA las herramientas para escribir diagramas con `@fluxygram/mcp`, en la configuración de tu cliente MCP:
+
+```json
+{ "mcpServers": { "fluxygram": { "command": "npx", "args": ["-y", "@fluxygram/mcp"] } } }
+```
 
 ### Contribuir
 
