@@ -1,6 +1,6 @@
 ---
 title: Use with MCP
-description: Connect the Fluxygram MCP server to Claude, Cursor, VS Code, Windsurf or Codex so your agent can write, check and share animated diagrams.
+description: Connect the Fluxygram MCP server to Claude as a custom connector, or to Cursor, VS Code, Windsurf or Codex, so your agent can write, check and share animated diagrams.
 sidebar:
   order: 3
 ---
@@ -26,16 +26,18 @@ Use the remote server (nothing to install) or run it on your machine with `npx`.
 - Local: `npx -y @fluxygram/mcp` (Node 18 or newer)
 
 <Tabs syncKey="mcp-client">
-<TabItem label="Claude Code">
+<TabItem label="Claude">
 
-```sh
-claude mcp add --transport http fluxygram https://fluxygram.app/mcp
-```
+In Claude (on the web or in the desktop app), add Fluxygram as a custom connector:
 
-</TabItem>
-<TabItem label="Claude Desktop">
+1. Open **Settings → Connectors**.
+2. Choose **Add custom connector**.
+3. Name it `Fluxygram` and paste the URL `https://fluxygram.app/mcp`. There is no sign-in, so leave the advanced settings empty.
+4. In a chat, make sure Fluxygram is turned on in the tools menu, then ask for a diagram.
 
-In **Settings → Connectors**, add a custom connector with the URL `https://fluxygram.app/mcp`. Or run it locally from `claude_desktop_config.json`:
+A connector you add on the web also shows up in Claude's mobile apps. On Team and Enterprise plans, an owner may need to add it for the organization first.
+
+To run it on your machine instead, add it to `claude_desktop_config.json`:
 
 ```json title="claude_desktop_config.json"
 {
@@ -43,6 +45,13 @@ In **Settings → Connectors**, add a custom connector with the URL `https://flu
     "fluxygram": { "command": "npx", "args": ["-y", "@fluxygram/mcp"] }
   }
 }
+```
+
+</TabItem>
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add --transport http fluxygram https://fluxygram.app/mcp
 ```
 
 </TabItem>
@@ -97,5 +106,17 @@ Any other client that supports MCP works the same way: give it the remote URL, o
 Ask your agent:
 
 > Make an animated Fluxygram diagram of how a pull request gets merged, and give me the link.
+
+Behind the scenes, the agent reads the guide once, maybe looks at an example, writes the diagram, runs `validate_diagram` until there are no problems and then calls `share_link`. You get back a link like `https://fluxygram.app/view#d=…` that plays the diagram step by step, plus links to edit a copy or present it full screen.
+
+More ideas to ask for:
+
+- "Explain with an animated diagram how an OAuth login works."
+- "Draw the architecture of a typical online store, layer by layer."
+- "Make a timeline of the history of the web in ten moments."
+
+## Privacy
+
+The server keeps nothing. It has no accounts and no database, and it never saves your diagrams. When it makes a link, the diagram is compressed into the part after the `#`, which browsers don't send to any server, so opening the link doesn't upload it either. The code is open in [`packages/mcp`](https://github.com/Fluxygram/fluxygram/tree/main/packages/mcp). Read the full [privacy policy](https://fluxygram.app/privacy).
 
 <Aside type="tip">MCP or the [agent skill](/guides/agents/)? The skill is best when the agent saves `.flux.json` files in your project. The MCP server is best in chat apps, where you want a link to watch the diagram right away. You can use both.</Aside>

@@ -277,6 +277,19 @@ footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-cont
 .ag-card h3 { margin: 0; font-size: 16px; }
 @media (hover: hover) and (pointer: fine) { .ag-copy-btn:hover { border-color: var(--muted); } }
 
+/* "Úsalo desde Claude": el pedido a la izquierda, el diagrama que sale a la derecha */
+.claude-demo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: center; }
+@media (max-width: 860px) { .claude-demo { grid-template-columns: 1fr; } }
+.claude-side { display: grid; gap: 10px; align-content: start; justify-items: start; }
+.claude-side > .ag-copy { justify-self: stretch; }
+.claude-label { margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.claude-label:first-child { margin-top: 0; }
+.claude-bubble {
+  margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px 14px 14px 4px;
+  background: var(--surface); color: var(--text); font-size: 16px; line-height: 1.5;
+}
+.claude-get { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+
 /* Miniaturas de diagramas (Mis diagramas y la galería) */
 .th-node { fill: #23232b; stroke: #4a4a56; stroke-width: 1.25; }
 .th-accent { fill: #10301f; stroke: var(--accent); stroke-width: 1.5; }
