@@ -16,6 +16,10 @@ import { mountFlowline } from './flowline';
 const hero = document.querySelector<FluxyGram>('#hero')!;
 hero.setAttribute('src', exampleUrl(hero.dataset.example!));
 
+// "Úsalo desde Claude": lo que sale cuando le pides el diagrama del ejemplo a Claude con el conector.
+const claudeDiagram = document.querySelector<FluxyGram>('#claudeDiagram');
+if (claudeDiagram) claudeDiagram.setAttribute('src', exampleUrl(claudeDiagram.dataset.example!));
+
 
 // La marca gigante al final: las letras se seleccionan como bloques del editor.
 mountTechText(document.querySelector<HTMLElement>('#wordmark')!, {

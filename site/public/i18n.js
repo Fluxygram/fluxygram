@@ -3,6 +3,16 @@
 (function () {
   var STRINGS = {
     en: {
+      "claude.title": "Use it from Claude.",
+      "claude.lead": "Add Fluxygram as a connector in Claude and ask for a diagram in plain words. Claude learns the format, writes the diagram, checks it and gives you a link to watch it animated.",
+      "claude.ask.label": "You ask",
+      "claude.ask": "“Explain with an animated diagram how an OAuth login works.”",
+      "claude.get.label": "You get",
+      "claude.get": "A link to a diagram like this one: it plays step by step, and you can edit it or present it full screen.",
+      "claude.url.label": "Connector URL",
+      "claude.note": "Free, no account needed. It works in any other app that supports MCP too. Nothing is stored: the diagram travels inside the link.",
+      "claude.docs": "How to connect it",
+      "claude.docsHref": "https://docs.fluxygram.app/guides/mcp/",
       "agents.title": "Use it with your agent.",
       "agents.lead": "Fluxygram ships a skill that teaches any AI the format, how to pick the diagram type and how to tell a story in steps. Pick your agent:",
       "agents.copy": "Copy",
@@ -559,6 +569,16 @@
       'lang.switch': 'Español',
     },
     es: {
+      "claude.title": "Úsalo desde Claude.",
+      "claude.lead": "Agrega Fluxygram como conector en Claude y pide un diagrama con tus palabras. Claude aprende el formato, escribe el diagrama, lo revisa y te da un link para verlo animado.",
+      "claude.ask.label": "Tú pides",
+      "claude.ask": "“Explícame con un diagrama animado cómo funciona un login con OAuth.”",
+      "claude.get.label": "Recibes",
+      "claude.get": "Un link a un diagrama como este: se reproduce paso a paso y puedes editarlo o presentarlo a pantalla completa.",
+      "claude.url.label": "URL del conector",
+      "claude.note": "Gratis y sin cuenta. También funciona en cualquier otra app compatible con MCP. No se guarda nada: el diagrama va dentro del link.",
+      "claude.docs": "Cómo conectarlo",
+      "claude.docsHref": "https://docs.fluxygram.app/es/guides/mcp/",
       "agents.title": "Úsalo con tu agente.",
       "agents.lead": "Fluxygram incluye una skill que le enseña a cualquier IA el formato, cómo elegir el tipo de diagrama y cómo contar una historia en pasos. Elige tu agente:",
       "agents.copy": "Copiar",

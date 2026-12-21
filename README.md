@@ -17,6 +17,7 @@
   <a href="https://fluxygram.app/play">Editor</a> ·
   <a href="https://docs.fluxygram.app">Docs</a> ·
   <a href="#for-agents">For agents</a> ·
+  <a href="#use-it-from-claude">Use it from Claude</a> ·
   <a href="https://github.com/Fluxygram/fluxygram/discussions">Discussions</a> ·
   <a href="#español">Español</a>
 </p>
@@ -195,6 +196,16 @@ import { handleHttp } from '@fluxygram/mcp';
 export default { fetch: (req) => handleHttp(req) };
 ```
 
+## Use it from Claude
+
+Add Fluxygram to Claude as a custom connector and ask for diagrams in plain words. Claude learns the format, writes the diagram, checks it and gives you a link to watch it animated.
+
+1. In Claude (web or desktop), open **Settings → Connectors** and choose **Add custom connector**.
+2. Paste `https://fluxygram.app/mcp`. There is no sign-in.
+3. Ask: *"Explain with an animated diagram how an OAuth login works."*
+
+It's free, needs no account and stores nothing: the diagram travels inside the link. The [connector guide](https://docs.fluxygram.app/guides/mcp/) has the step by step, what each of the four tools does and the setup for other MCP clients.
+
 ## For agents
 
 The skill in [`skills/fluxygram`](skills/fluxygram) teaches an agent the format, how to pick the diagram type and how to write good steps, plus a recipe for diagramming a whole codebase.
@@ -214,7 +225,7 @@ The skill in [`skills/fluxygram`](skills/fluxygram) teaches an agent the format,
 curl -o FLUXYGRAM.md https://fluxygram.app/skill.md
 ```
 
-**ChatGPT, Gemini, Claude.ai**: the [website](https://fluxygram.app/#agents) has a "Copy prompt" button for each one that includes the whole skill; paste the answer in the editor.
+**ChatGPT, Gemini, or Claude without the connector**: the [website](https://fluxygram.app/#agents) has a "Copy prompt" button for each one that includes the whole skill; paste the answer in the editor.
 
 ## Contributing
 
@@ -254,6 +265,7 @@ Details in [LICENSE.md](LICENSE.md).
 - **Editor visual** en [fluxygram.app/play](https://fluxygram.app/play): arrastras bloques, los conectas, armas la historia paso a paso y compartes un link, descargas el JSON o exportas un HTML. Todo pasa en tu navegador.
 - **Modo presentación:** el diagrama a pantalla completa para tu público y, con la tecla <kbd>N</kbd>, una segunda ventana con tus notas, el siguiente paso y un cronómetro.
 - **Estado en vivo (modo seguimiento):** el mismo diagrama muestra en qué etapa va un proceso real (un pedido, un domicilio, un ticket, una postulación). Tu aplicación cambia `stage` y el diagrama se anima: lo cumplido en verde, la etapa actual con su estado. Pruébalo en la [galería](https://fluxygram.app/gallery) y lee la [guía](https://docs.fluxygram.app/es/guides/tracker/).
+- **Desde Claude:** agrega Fluxygram como conector personalizado en **Configuración → Conectores → Agregar conector personalizado** con la URL `https://fluxygram.app/mcp` y pide un diagrama con tus palabras, por ejemplo *"Explícame con un diagrama animado cómo funciona un login con OAuth"*. Claude escribe el diagrama, lo revisa y te da un link para verlo animado. Es gratis, sin cuenta y no guarda nada. Paso a paso en la [guía del conector](https://docs.fluxygram.app/es/guides/mcp/).
 - **Para agentes:** la carpeta [`skills/fluxygram`](skills/fluxygram) le enseña a cualquier agente a escribir diagramas. En Claude Code se instala con `/plugin marketplace add Fluxygram/fluxygram` y `/plugin install fluxygram@fluxygram`; para ChatGPT, Gemini o Claude.ai, el sitio tiene un botón "Copiar prompt".
 - **Documentación** completa en [docs.fluxygram.app/es](https://docs.fluxygram.app/es/), con ejemplos en vivo de cada tipo.
 - **Paquetes en npm:** `@fluxygram/element` (el componente), `@fluxygram/core` (el formato) y `fluxygram` (un solo archivo para usar desde un CDN).

@@ -160,8 +160,8 @@ if (tabs && panel) {
   panel.replaceChildren(panelFor(AGENTS[0]!));
 }
 
-// Los bloques de instalación estáticos también llevan su botón de copiar.
-for (const wrap of document.querySelectorAll<HTMLElement>('#install .ag-copy')) {
+// Los bloques estáticos (instalación y la URL del conector para Claude) también llevan su botón de copiar.
+for (const wrap of document.querySelectorAll<HTMLElement>('#install .ag-copy, #claude .ag-copy')) {
   const pre = wrap.querySelector('pre')!;
   const btn = document.createElement('button');
   btn.type = 'button';

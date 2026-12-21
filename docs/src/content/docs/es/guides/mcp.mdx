@@ -1,6 +1,6 @@
 ---
 title: Usar con MCP
-description: Conecta el servidor MCP de Fluxygram a Claude, Cursor, VS Code, Windsurf o Codex para que tu agente escriba, revise y comparta diagramas animados.
+description: Conecta el servidor MCP de Fluxygram a Claude como conector personalizado, o a Cursor, VS Code, Windsurf o Codex, para que tu agente escriba, revise y comparta diagramas animados.
 sidebar:
   order: 3
 ---
@@ -26,16 +26,18 @@ Usa el servidor remoto (sin instalar nada) o córrelo en tu computador con `npx`
 - Local: `npx -y @fluxygram/mcp` (Node 18 o más nuevo)
 
 <Tabs syncKey="mcp-client">
-<TabItem label="Claude Code">
+<TabItem label="Claude">
 
-```sh
-claude mcp add --transport http fluxygram https://fluxygram.app/mcp
-```
+En Claude (en la web o en la app de escritorio), agrega Fluxygram como conector personalizado:
 
-</TabItem>
-<TabItem label="Claude Desktop">
+1. Abre **Configuración → Conectores**.
+2. Elige **Agregar conector personalizado**.
+3. Ponle de nombre `Fluxygram` y pega la URL `https://fluxygram.app/mcp`. No hay inicio de sesión, así que deja vacía la configuración avanzada.
+4. En un chat, revisa que Fluxygram esté activado en el menú de herramientas y pide un diagrama.
 
-En **Configuración → Conectores**, agrega un conector personalizado con la URL `https://fluxygram.app/mcp`. O córrelo localmente desde `claude_desktop_config.json`:
+Un conector que agregas en la web también aparece en las apps móviles de Claude. En los planes Team y Enterprise, puede que un propietario tenga que agregarlo primero para la organización.
+
+Para correrlo en tu computador, agrégalo a `claude_desktop_config.json`:
 
 ```json title="claude_desktop_config.json"
 {
@@ -43,6 +45,13 @@ En **Configuración → Conectores**, agrega un conector personalizado con la UR
     "fluxygram": { "command": "npx", "args": ["-y", "@fluxygram/mcp"] }
   }
 }
+```
+
+</TabItem>
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add --transport http fluxygram https://fluxygram.app/mcp
 ```
 
 </TabItem>
@@ -97,5 +106,17 @@ Cualquier otro cliente compatible con MCP funciona igual: dale la URL remota o e
 Pídele a tu agente:
 
 > Haz un diagrama animado de Fluxygram de cómo se aprueba un pull request y dame el link.
+
+Por dentro, el agente lee la guía una vez, quizás mira un ejemplo, escribe el diagrama, usa `validate_diagram` hasta que no queden problemas y luego llama a `share_link`. Recibes un link como `https://fluxygram.app/view#d=…` que reproduce el diagrama paso a paso, y además links para editar una copia o presentarlo a pantalla completa.
+
+Más ideas para pedir:
+
+- "Explícame con un diagrama animado cómo funciona un login con OAuth."
+- "Dibuja la arquitectura de una tienda en línea típica, capa por capa."
+- "Haz una línea de tiempo de la historia de la web en diez momentos."
+
+## Privacidad
+
+El servidor no guarda nada. No tiene cuentas ni base de datos y nunca guarda tus diagramas. Cuando arma un link, el diagrama va comprimido en la parte que sigue al `#`, que los navegadores no le envían a ningún servidor, así que abrir el link tampoco lo sube. El código está abierto en [`packages/mcp`](https://github.com/Fluxygram/fluxygram/tree/main/packages/mcp). Lee la [política de privacidad](https://fluxygram.app/privacy) completa.
 
 <Aside type="tip">¿MCP o la [skill para agentes](/es/guides/agents/)? La skill es mejor cuando el agente guarda archivos `.flux.json` en tu proyecto. El servidor MCP es mejor en apps de chat, donde quieres un link para ver el diagrama al instante. Puedes usar los dos.</Aside>
