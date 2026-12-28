@@ -167,10 +167,11 @@ async function callTool(name: string, args: Record<string, unknown>, origin: str
       const r = check(args.diagram, locale);
       if (!r.ok) return r.result;
       const code = await encodeDiagram(r.diagram);
+      // via=mcp: the site counts (anonymously) how many diagrams opened come from agents.
       return text(
         [
-          `Watch: ${origin}/view#d=${code}`,
-          `Edit a copy: ${origin}/play#d=${code}`,
+          `Watch: ${origin}/view#d=${code}&via=mcp`,
+          `Edit a copy: ${origin}/play#d=${code}&via=mcp`,
           `Present full screen: ${origin}/present#d=${code}`,
           '',
           'Give the user the Watch link. From there they can edit it, export a GIF or video, or embed it on a site.',

@@ -4,6 +4,7 @@ import type { FluxyGram } from '@fluxygram/element';
 import { validate } from '@fluxygram/core';
 import { lang, t } from './i18n';
 import { diagramFromHash, encodeDiagram } from './editor/io';
+import { linkSource, track } from './track';
 
 const el = document.querySelector<FluxyGram>('#diagram')!;
 const missing = document.querySelector<HTMLElement>('#missing')!;
@@ -88,6 +89,9 @@ if (result?.ok) {
   // "Editar una copia" abre el editor con el mismo diagrama.
   const hash = short ? `#d=${await encodeDiagram(result.diagram)}` : location.hash;
   edit.href = `/play${hash}`;
+  const source = short ? 'short' : linkSource();
+  track('view_open', source);
+  edit.addEventListener('click', () => track('view_edit', source));
   document.querySelector<HTMLAnchorElement>('#present')!.href = `/present${hash}`;
 } else {
   el.hidden = true;

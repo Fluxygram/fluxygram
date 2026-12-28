@@ -1,5 +1,6 @@
 import './lang';
-import { goPro, initSiteAccount, loadMe, openPortal, renderSignInButtons, track } from './cloud';
+import { goPro, initSiteAccount, loadMe, openPortal, renderSignInButtons } from './cloud';
+import { track } from './track';
 import { t } from './i18n';
 
 /**

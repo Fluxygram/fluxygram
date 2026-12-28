@@ -18,21 +18,28 @@ import { SEGMENT_THEME } from './editor/segment';
 import { createRubberSegment } from './vendor/rubber-segment';
 import './lang';
 import { initCloud, type CloudSession } from './cloud';
+import { linkSource, track } from './track';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const DRAFT_KEY = 'fluxygram:editor';
 
 /* ---------- Estado inicial: link compartido > borrador > ejemplo ---------- */
 
+let openedFrom: 'new' | 'returning' | 'link' | 'mcp' = 'new';
+
 async function initialDiagram(): Promise<Diagram> {
   const shared = await diagramFromHash();
   if (shared) {
     const r = validate(shared, { locale: lang });
-    if (r.ok) return r.diagram;
+    if (r.ok) {
+      openedFrom = linkSource();
+      return r.diagram;
+    }
   }
   try {
     const draft = localStorage.getItem(DRAFT_KEY);
     if (draft) {
+      openedFrom = 'returning'; // el editor siempre deja un borrador: si hay uno, ya había venido
       const r = validate(JSON.parse(draft), { locale: lang });
       if (r.ok) return r.diagram;
       const parsed = JSON.parse(draft) as Diagram;
@@ -47,6 +54,7 @@ async function initialDiagram(): Promise<Diagram> {
 
 const model = new Model(await initialDiagram());
 if (location.hash) history.replaceState(null, '', location.pathname);
+track('editor_open', openedFrom);
 
 const canvas = new Canvas(model);
 $('stage').prepend(canvas.host);
@@ -187,6 +195,7 @@ $('open').onclick = async () => {
 
 $('download').onclick = () => {
   download(`${slug(model.diagram.title)}.flux.json`, JSON.stringify(clean(model.diagram), null, 2) + '\n', 'application/json');
+  track('editor_export', 'json');
 };
 
 $('export').onclick = async () => {
@@ -194,6 +203,7 @@ $('export').onclick = async () => {
   const { loadBrand } = await import('./editor/brand-dialog');
   const saved = await loadBrand();
   download(`${slug(model.diagram.title)}.html`, await exportHtml(clean(model.diagram), lang, saved?.active ? saved.brand : null), 'text/html');
+  track('editor_export', 'html');
 };
 
 $('video').onclick = async () => {
@@ -213,6 +223,7 @@ $('share').onclick = async () => {
   if (!model.diagram.nodes.length) return toast(t('ed.needNodes'));
   if (cloud) return cloud.share();
   const url = await shareUrl(clean(model.diagram));
+  track('editor_share', 'link');
   if (await copyText(url)) toast(t('ed.copied'));
   else toast(`${t('ed.copyFail')} ${url}`, 8000);
 };
@@ -547,6 +558,13 @@ function renderAll(reason: string) {
 }
 
 model.on(renderAll);
+// Primer cambio real de la visita, una sola vez: mirar, elegir un paso o abrir otro diagrama no cuenta.
+const NOT_EDITS = new Set(['init', 'load', 'select', 'step', 'history']);
+const stopEdits = model.on((reason) => {
+  if (NOT_EDITS.has(reason)) return;
+  stopEdits();
+  track('editor_edit', openedFrom);
+});
 // Fluxygram Cloud: solo aparece si el sitio tiene servidor (/api/me responde).
 void initCloud({ model, toast, clean, host: $('cloud'), saveHost: $('cloudSave') }).then((session) => (cloud = session));
 renderAll('init');

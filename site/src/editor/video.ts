@@ -3,6 +3,7 @@ import { X } from 'lucide';
 import { h, icon } from './dom';
 import { t } from '../i18n';
 import { loadMe, showUpgrade } from '../cloud';
+import { track } from '../track';
 import type { RecordJob } from '../record';
 import { loadBrand } from './brand-dialog';
 
@@ -102,6 +103,7 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
       a.download = `${fileName}.${format}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
+      track('editor_export', format);
       finish(t('video.done'));
     } else if (msg.type === 'error') {
       const reason = msg.message === 'no_webcodecs' || msg.message === 'no_h264' ? t('video.noMp4') : msg.message === 'cancelled' ? '' : t('video.failed');

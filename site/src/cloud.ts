@@ -4,6 +4,7 @@ import { thumbnail, TYPE_ICONS } from './thumbnail';
 import { h, icon } from './editor/dom';
 import type { Model } from './editor/model';
 import { copyText } from './editor/io';
+import { track } from './track';
 import { t } from './i18n';
 import { tourSeen } from './editor/tour';
 
@@ -208,17 +209,6 @@ export async function loadMe(): Promise<MeState | undefined> {
   return { signedIn: true, ...(body as Me) };
 }
 
-/** Registra un evento de intención de pago (vista de precios, aviso de Pro, clic). Si falla, no pasa nada. */
-export function track(name: 'pricing_view' | 'upgrade_prompt' | 'pro_click', source: string, detail?: string) {
-  void fetch('/api/events', {
-    method: 'POST',
-    credentials: 'same-origin',
-    keepalive: true,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, source, detail }),
-  }).catch(() => undefined);
-}
-
 /** Abre el pago de Polar. Devuelve false si no se pudo (el llamador avisa). */
 export async function goPro(interval: 'month' | 'year', source = 'pricing'): Promise<boolean> {
   const r = await api('/billing/checkout', { method: 'POST', body: JSON.stringify({ interval, source }) });
@@ -344,6 +334,7 @@ function renderSignedIn(host: HTMLElement, saveHost: HTMLElement, me: Me, { mode
     const r = await api('/links', { method: 'POST', body: JSON.stringify({ diagramId: id }) });
     if (!r.ok) return toast(t('cloud.error'));
     const { url } = (await r.json()) as { url: string };
+    track('editor_share', 'short');
     await copyText(url);
     toast(`${t('cloud.linkCopied')}: ${url.replace(/^https?:\/\//, '')}`, 4000);
   };
