@@ -264,20 +264,20 @@ export const showUpgrade = (reason: string, source: 'limit' | 'history' | 'video
 function upgradeDialog(reason: string, source: 'limit' | 'history' | 'video' | 'brand') {
   track('upgrade_prompt', source);
   const close = () => modal.remove();
-  let interval: Interval = 'year';
+  let interval: Interval = 'month';
   const amount = h('strong', {});
   const billed = h('span', {});
   const status = h('p', { class: 'ed-pro-status', 'aria-live': 'polite', hidden: true });
   const providers = h('div', { class: 'ed-pro-signin', hidden: true });
-  const toggles = (['year', 'month'] as Interval[]).map((i) =>
+  const toggles = (['month', 'year'] as Interval[]).map((i) =>
     h('button', { type: 'button', role: 'radio', onclick: () => {
       interval = i;
       render();
     } }, t(i === 'year' ? 'pricing.yearly' : 'pricing.monthly')));
   const render = () => {
-    toggles.forEach((b, i) => b.setAttribute('aria-checked', String((i === 0 ? 'year' : 'month') === interval)));
+    toggles.forEach((b, i) => b.setAttribute('aria-checked', String((i === 0 ? 'month' : 'year') === interval)));
     amount.textContent = `$${PRICES[interval].price} ${t(PRICES[interval].per)}`;
-    billed.textContent = t(PRICES[interval].billed);
+    billed.textContent = interval === 'year' ? `${t('pricing.billedYearly')} · ${t('pricing.save')}` : t('pricing.billedMonthly');
   };
   render();
   const say = (key: string) => {

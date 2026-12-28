@@ -27,7 +27,7 @@ const from = (() => {
 // Con ?buy= vuelve del inicio de sesión para seguir con el pago: no es una visita nueva.
 if (!params.has('buy')) track('pricing_view', from);
 if (params.has('from')) history.replaceState(null, '', location.pathname + (params.has('buy') ? `?buy=${params.get('buy')}` : ''));
-let interval: 'month' | 'year' = params.get('buy') === 'month' ? 'month' : 'year';
+let interval: 'month' | 'year' = params.get('buy') === 'year' ? 'year' : 'month';
 const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-interval]')];
 const price = document.getElementById('proPrice')!;
 const per = document.getElementById('proPer')!;

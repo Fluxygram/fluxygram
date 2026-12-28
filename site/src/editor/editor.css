@@ -402,6 +402,8 @@
   border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg);
 }
 .ed-pro-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.ed-pro-actions .ed-btn { white-space: nowrap; }
+@media (max-width: 480px) { .ed-pro-dialog .ed-pro-actions { flex-wrap: wrap; } .ed-pro-more { flex-basis: 100%; } }
 .ed-pro-more { margin-right: auto; color: var(--muted); font-size: 13px; }
 .ed-pro-price { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .ed-pro-price p { display: grid; margin: 0; font-size: 13px; color: var(--muted); }
