@@ -92,6 +92,11 @@ if (result?.ok) {
   const source = short ? 'short' : linkSource();
   track('view_open', source);
   edit.addEventListener('click', () => track('view_edit', source));
+  // Invitación a crear uno propio. Los links con marca (Pro) van sin nada de Fluxygram.
+  if (!brand) {
+    document.querySelector<HTMLElement>('#invite')!.hidden = false;
+    document.querySelector('#create')!.addEventListener('click', () => track('view_create', source));
+  }
   document.querySelector<HTMLAnchorElement>('#present')!.href = `/present${hash}`;
 } else {
   el.hidden = true;

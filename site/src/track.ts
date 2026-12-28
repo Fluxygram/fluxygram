@@ -15,6 +15,7 @@ interface Events {
   editor_share: 'link' | 'short';
   view_open: 'link' | 'short' | 'mcp';
   view_edit: 'link' | 'short' | 'mcp';
+  view_create: 'link' | 'short' | 'mcp';
 }
 
 const STATS_KEY = 'fluxygram:stats';

@@ -6,8 +6,10 @@ import type { Diagram } from '@fluxygram/core';
 import './agents';
 import './lang';
 import { initSiteAccount } from './cloud';
+import { mountClips } from './clip';
 
 void initSiteAccount(document.getElementById('account')!);
+mountClips();
 import { applySpecular } from './vendor/specular-button';
 import { SPECULAR } from './specular';
 import { mountTechText } from './vendor/tech-text';

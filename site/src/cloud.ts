@@ -23,6 +23,8 @@ interface Me {
     available: boolean;
     subscription: { status: string; interval: string | null; periodEnd: number | null; cancelAtPeriodEnd: boolean; pro: boolean } | null;
   };
+  /** Prueba de Pro: true si aún no usó su MP4 gratis. */
+  trial?: { video: boolean };
 }
 interface Saved {
   id: string;
@@ -209,11 +211,28 @@ export async function loadMe(): Promise<MeState | undefined> {
   return { signedIn: true, ...(body as Me) };
 }
 
-/** Abre el pago de Polar. Devuelve false si no se pudo (el llamador avisa). */
-export async function goPro(interval: 'month' | 'year', source = 'pricing'): Promise<boolean> {
+export type Interval = 'month' | 'year';
+export const PRICES = {
+  month: { price: 5, per: 'pricing.perMonth', billed: 'pricing.billedMonthly' },
+  year: { price: 4, per: 'pricing.perMonth', billed: 'pricing.billedYearly' },
+};
+
+/** Gasta el MP4 gratis de la cuenta. 'used' = ya no le quedaba. */
+export async function useTrialVideo(): Promise<'ok' | 'used' | 'error'> {
+  try {
+    const r = await api('/trial/video', { method: 'POST', body: '{}' });
+    return r.ok ? 'ok' : r.status === 402 ? 'used' : 'error';
+  } catch {
+    return 'error';
+  }
+}
+
+/** Abre el pago de Polar. Devuelve false si no se pudo (el llamador avisa). Sin sesión, llama a onSignedOut. */
+export async function goPro(interval: Interval, source = 'pricing', onSignedOut?: () => void): Promise<boolean> {
   const r = await api('/billing/checkout', { method: 'POST', body: JSON.stringify({ interval, source }) });
   if (r.status === 401) {
-    location.href = `/pricing?buy=${interval}`;
+    if (onSignedOut) onSignedOut();
+    else location.href = `/pricing?buy=${interval}`;
     return true;
   }
   if (!r.ok) return false;
@@ -239,21 +258,73 @@ export function renderSignInButtons(host: HTMLElement, providers: string[], next
   );
 }
 
-/** Explica qué da Pro cuando algo lo necesita (límite de diagramas, historial, vistas). */
+/** Explica qué da Pro cuando algo lo necesita (límite de diagramas, historial, video, marca) y deja pagar ahí mismo. */
 export const showUpgrade = (reason: string, source: 'limit' | 'history' | 'video' | 'brand') => upgradeDialog(reason, source);
 
 function upgradeDialog(reason: string, source: 'limit' | 'history' | 'video' | 'brand') {
   track('upgrade_prompt', source);
   const close = () => modal.remove();
+  let interval: Interval = 'year';
+  const amount = h('strong', {});
+  const billed = h('span', {});
+  const status = h('p', { class: 'ed-pro-status', 'aria-live': 'polite', hidden: true });
+  const providers = h('div', { class: 'ed-pro-signin', hidden: true });
+  const toggles = (['year', 'month'] as Interval[]).map((i) =>
+    h('button', { type: 'button', role: 'radio', onclick: () => {
+      interval = i;
+      render();
+    } }, t(i === 'year' ? 'pricing.yearly' : 'pricing.monthly')));
+  const render = () => {
+    toggles.forEach((b, i) => b.setAttribute('aria-checked', String((i === 0 ? 'year' : 'month') === interval)));
+    amount.textContent = `$${PRICES[interval].price} ${t(PRICES[interval].per)}`;
+    billed.textContent = t(PRICES[interval].billed);
+  };
+  render();
+  const say = (key: string) => {
+    status.textContent = t(key);
+    status.hidden = false;
+  };
+  const pay = h('button', { type: 'button', class: 'ed-btn ed-btn-primary', onclick: async () => {
+    track('pro_click', source, interval);
+    pay.disabled = true;
+    pay.textContent = t('pricing.opening');
+    const reset = () => {
+      pay.disabled = false;
+      pay.textContent = t('pricing.pro.cta');
+    };
+    const signInFirst = async () => {
+      // Al volver del inicio de sesión, /pricing?buy= sigue directo al pago.
+      const me = await loadMe();
+      reset();
+      if (!me || me.signedIn) return say('cloud.error');
+      pay.hidden = true;
+      for (const b of toggles) b.disabled = true;
+      say('pricing.signinFirst');
+      renderSignInButtons(providers, me.providers, `/pricing?buy=${interval}&from=${source}`);
+      providers.hidden = false;
+    };
+    const ok = await goPro(interval, source, () => void signInFirst()).catch(() => false);
+    if (!ok) {
+      reset();
+      say('cloud.error');
+    }
+  } }, t('pricing.pro.cta')) as HTMLButtonElement;
   const modal: HTMLDivElement = h('div', { class: 'ed-modal' },
     h('div', { class: 'ed-picker ed-pro-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('pro.title') },
       h('button', { type: 'button', class: 'ed-icon ed-modal-close', title: t('ed.close'), 'aria-label': t('ed.close'), onclick: close }, icon(X)),
       h('h2', { class: 'ed-picker-title' }, t('pro.title')),
       h('p', { class: 'ed-pro-reason' }, reason),
-      h('ul', { class: 'ed-pro-list' }, ...['pricing.pro.2', 'pricing.pro.7', 'pricing.pro.8', 'pricing.pro.3', 'pricing.pro.4'].map((k) => h('li', {}, t(k)))),
+      h('ul', { class: 'ed-pro-list' }, ...['pricing.pro.7', 'pricing.pro.8', 'pricing.pro.2', 'pricing.pro.5', 'pricing.pro.3'].map((k) => h('li', {}, t(k)))),
+      h('div', { class: 'ed-pro-price' },
+        h('p', {}, amount, billed),
+        h('div', { class: 'ed-seg', role: 'radiogroup', 'aria-label': t('pricing.billing') }, ...toggles),
+      ),
+      status,
+      providers,
       h('div', { class: 'ed-pro-actions' },
+        h('a', { class: 'ed-pro-more', href: `/pricing?from=${source}` }, t('pro.more')),
         h('button', { type: 'button', class: 'ed-btn', onclick: close }, t('cloud.hintLater')),
-        h('a', { class: 'ed-btn ed-btn-primary', href: `/pricing?from=${source}` }, t('pro.see')),
+        pay,
       ),
     ),
   );

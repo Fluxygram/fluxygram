@@ -2,7 +2,7 @@ import type { Diagram } from '@fluxygram/core';
 import { X } from 'lucide';
 import { h, icon } from './dom';
 import { t } from '../i18n';
-import { loadMe, showUpgrade } from '../cloud';
+import { loadMe, renderSignInButtons, showUpgrade, useTrialVideo } from '../cloud';
 import { track } from '../track';
 import type { RecordJob } from '../record';
 import { loadBrand } from './brand-dialog';
@@ -10,7 +10,7 @@ import { loadBrand } from './brand-dialog';
 /**
  * Exportar el diagrama como video (MP4) o GIF. La grabación corre en un iframe oculto (/record) con un reloj
  * virtual, así sale igual en cualquier equipo; aquí solo están las opciones, el progreso y la descarga.
- * Plan gratis: GIF pequeño con marca de agua. Pro: MP4 hasta 1080p y GIF grande, sin marca.
+ * Plan gratis: GIF pequeño con marca de agua y un MP4 sin marca por cuenta, para probar. Pro: todos los MP4 y GIF grande, sin marca.
  */
 
 type Format = 'mp4' | 'gif';
@@ -26,13 +26,16 @@ const SIZES: Record<Format, Size[]> = {
   ],
 };
 
-export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileName: string) {
+export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileName: string, startWith?: Format) {
   const me = await loadMe();
   const pro = !!(me?.signedIn && me.user.plan === 'pro');
   const canBuy = !!(me?.signedIn ? me.billing?.available : me && me.providers.length);
   const saved = pro ? await loadBrand() : null;
   const brand = saved?.active ? saved.brand : null;
-  let format: Format = pro ? 'mp4' : 'gif';
+  // Un MP4 gratis por cuenta. Sin sesión se ofrece igual: al crear la cuenta queda disponible.
+  let trial = !!(me?.signedIn && me.trial?.video);
+  const signInFirst = !!(me && !me.signedIn && me.providers.length);
+  let format: Format = startWith ?? (pro || trial ? 'mp4' : 'gif');
   let size = 0;
   let frame: HTMLIFrameElement | undefined;
   let busy = false;
@@ -44,7 +47,7 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
     window.removeEventListener('message', onMessage);
   };
 
-  const locked = (f: Format, i: number) => !pro && SIZES[f][i]!.pro;
+  const locked = (f: Format, i: number) => !pro && SIZES[f][i]!.pro && !(f === 'mp4' && trial);
   const formatSeg = h('div', { class: 'ed-seg', role: 'radiogroup', 'aria-label': t('video.format') });
   const sizeSeg = h('div', { class: 'ed-seg', role: 'radiogroup', 'aria-label': t('video.size') });
   const note = h('p', { class: 'ed-video-note' });
@@ -52,7 +55,9 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
   const status = h('p', { class: 'ed-video-status', 'aria-live': 'polite' });
   const go = h('button', { type: 'button', class: 'ed-btn ed-btn-primary', onclick: () => void start() }, t('video.export'));
 
-  const proTag = () => h('span', { class: 'ed-video-pro' }, 'Pro');
+  const tag = (text: string) => h('span', { class: 'ed-video-pro' }, text);
+  const signin = h('div', { class: 'ed-pro-signin', hidden: true });
+  if (signInFirst && !me!.signedIn) renderSignInButtons(signin, me!.providers, '/play?video=mp4');
   const useBrand = h('input', { type: 'checkbox', checked: !!brand }) as HTMLInputElement;
   const brandRow = brand ? h('label', { class: 'ed-video-brand' }, useBrand, ' ', t('video.useBrand')) : undefined;
   const render = () => {
@@ -62,20 +67,23 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
         size = SIZES[f].findIndex((_, i) => !locked(f, i));
         if (size < 0) size = 0;
         render();
-      } }, f === 'mp4' ? t('video.mp4') : 'GIF', !pro && SIZES[f].every((s) => s.pro) ? proTag() : undefined),
+      } }, f === 'mp4' ? t('video.mp4') : 'GIF', pro || f === 'gif' ? undefined : tag(trial || signInFirst ? t('video.oneFree') : 'Pro')),
     ));
     sizeSeg.replaceChildren(...SIZES[format].map((s, i) =>
       h('button', { type: 'button', role: 'radio', 'aria-checked': String(size === i), onclick: () => {
         size = i;
         render();
-      } }, s.label, locked(format, i) ? proTag() : undefined),
+      } }, s.label, locked(format, i) && !(format === 'mp4' && signInFirst) ? tag('Pro') : undefined),
     ));
     const blocked = locked(format, size);
-    note.textContent = blocked ? t('video.proOnly') : pro ? t('video.noMark') : t('video.freeNote');
-    go.textContent = blocked ? t('pro.see') : t('video.export');
+    const askSignIn = format === 'mp4' && signInFirst;
+    note.textContent = askSignIn ? t('video.trialSignIn') : blocked ? t('video.proOnly') : pro ? t('video.noMark') : format === 'mp4' ? t('video.trialNote') : t('video.freeNote');
+    go.textContent = blocked ? t('pro.go') : t('video.export');
+    go.hidden = askSignIn;
+    signin.hidden = !askSignIn;
   };
 
-  const onMessage = (e: MessageEvent) => {
+  const onMessage = async (e: MessageEvent) => {
     if (e.origin !== location.origin || e.source !== frame?.contentWindow) return;
     const msg = e.data as { type: string; done?: number; total?: number; buffer?: ArrayBuffer; mime?: string; message?: string };
     if (msg.type === 'ready') {
@@ -88,7 +96,7 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
         height: s.height,
         fps: s.fps,
         lang,
-        watermark: pro ? null : t('video.watermark'),
+        watermark: pro || format === 'mp4' ? null : t('video.watermark'), // el MP4 gratis también va sin marca
         brand: useBrand.checked ? brand : null,
       };
       frame!.contentWindow!.postMessage({ type: 'record', job }, location.origin);
@@ -97,6 +105,17 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
       (bar.firstElementChild as HTMLElement).style.transform = `scaleX(${pct / 100})`;
       status.textContent = t('video.recording', { p: String(pct) });
     } else if (msg.type === 'done' && msg.buffer) {
+      // El MP4 gratis se gasta aquí, con el video ya listo: si la grabación falla o se cancela, sigue disponible.
+      const onTrial = format === 'mp4' && !pro;
+      if (onTrial) {
+        const used = await useTrialVideo();
+        if (used === 'error') return finish(t('video.failed'));
+        trial = false;
+        if (used === 'used') {
+          finish('');
+          return showUpgrade(t('video.trialUsed'), 'video');
+        }
+      }
       const url = URL.createObjectURL(new Blob([msg.buffer], { type: msg.mime }));
       const a = document.createElement('a');
       a.href = url;
@@ -104,7 +123,7 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       track('editor_export', format);
-      finish(t('video.done'));
+      finish(t(onTrial ? 'video.trialDone' : 'video.done'));
     } else if (msg.type === 'error') {
       const reason = msg.message === 'no_webcodecs' || msg.message === 'no_h264' ? t('video.noMp4') : msg.message === 'cancelled' ? '' : t('video.failed');
       finish(reason);
@@ -120,6 +139,7 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
     go.disabled = false;
     formatSeg.inert = false;
     sizeSeg.inert = false;
+    render();
   };
 
   const start = async () => {
@@ -152,11 +172,12 @@ export async function openVideoExport(diagram: Diagram, lang: 'en' | 'es', fileN
       note,
       bar,
       status,
+      signin,
       h('div', { class: 'ed-pro-actions' }, h('button', { type: 'button', class: 'ed-btn', onclick: close }, t('ed.close')), go),
     ),
   );
   modal.addEventListener('click', (e) => e.target === modal && !busy && close());
   modal.addEventListener('keydown', (e) => (e as KeyboardEvent).key === 'Escape' && close());
   document.body.append(modal);
-  go.focus();
+  (go.hidden ? signin.querySelector('button') : go)?.focus();
 }

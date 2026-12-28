@@ -1,6 +1,7 @@
 import './lang';
-import { goPro, initSiteAccount, loadMe, openPortal, renderSignInButtons } from './cloud';
+import { goPro, initSiteAccount, loadMe, openPortal, PRICES, renderSignInButtons } from './cloud';
 import { track } from './track';
+import { mountClips } from './clip';
 import { t } from './i18n';
 
 /**
@@ -8,9 +9,8 @@ import { t } from './i18n';
  * el botón de Pro depende de la cuenta: sin sesión pide iniciar sesión, con sesión abre el pago de Polar,
  * y si ya es Pro lleva al portal para gestionar la suscripción.
  */
-const PRICES = { month: { price: 5, per: 'pricing.perMonth', billed: 'pricing.billedMonthly' }, year: { price: 4, per: 'pricing.perMonth', billed: 'pricing.billedYearly' } };
-
 void initSiteAccount(document.getElementById('account')!);
+mountClips();
 
 const params = new URLSearchParams(location.search);
 // De dónde llega la persona: ?from= (aviso de Pro, menú) o, si no, la página anterior.
@@ -24,7 +24,8 @@ const from = (() => {
   if (ref.startsWith(location.origin)) return new URL(ref).pathname === '/' ? 'landing' : 'nav';
   return 'other';
 })();
-if (from !== 'pricing') track('pricing_view', from);
+// Con ?buy= vuelve del inicio de sesión para seguir con el pago: no es una visita nueva.
+if (!params.has('buy')) track('pricing_view', from);
 if (params.has('from')) history.replaceState(null, '', location.pathname + (params.has('buy') ? `?buy=${params.get('buy')}` : ''));
 let interval: 'month' | 'year' = params.get('buy') === 'month' ? 'month' : 'year';
 const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-interval]')];
@@ -81,7 +82,7 @@ if (me === undefined) {
     }
     cta.disabled = true;
     cta.textContent = t('pricing.opening');
-    const ok = await goPro(interval);
+    const ok = await goPro(interval, params.has('buy') ? from : 'pricing');
     if (!ok) {
       cta.disabled = false;
       cta.textContent = t('pricing.pro.cta');

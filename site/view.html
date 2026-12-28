@@ -27,6 +27,11 @@
       .view-main { flex: 1; display: grid; place-items: center; padding: 8px 20px 40px; }
       .view-main fluxy-gram { width: min(100%, 1040px); }
       .view-missing { color: var(--muted); }
+      .view-invite:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; padding: 14px 20px; border-top: 1px solid var(--border); }
+      .view-invite p { margin: 0; color: var(--muted); font-size: 15px; }
+      .view-invite .btn { height: 38px; padding: 0 16px; }
+      .nav-links .btn { white-space: nowrap; }
+      @media (max-width: 480px) { .nav-links .btn { height: 38px; padding: 0 10px; font-size: 14px; } }
       .view-logo { max-height: 34px; max-width: 220px; }
       .view-lock { display: grid; gap: 12px; width: min(100%, 360px); text-align: center; }
       .view-lock h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
@@ -50,6 +55,10 @@
       <fluxy-gram id="diagram" gestures="full"></fluxy-gram>
       <p class="view-missing" id="missing" hidden data-i18n="view.missing"></p>
     </main>
+    <aside class="view-invite" id="invite" hidden>
+      <p data-i18n="view.invite">Made with Fluxygram: animated diagrams that explain step by step.</p>
+      <a class="btn btn-primary" id="create" href="/play" data-i18n="view.create">Make yours free</a>
+    </aside>
     <script src="/i18n.js"></script>
     <script type="module" src="/src/view.ts"></script>
   </body>

@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pricing — Fluxygram</title>
-    <meta name="description" content="Fluxygram is free: the editor, the component and the agent skill. Pro adds unlimited saved diagrams, version history, link views and links you can turn off." />
+    <meta name="description" content="Make and share animated diagrams for free. Pro turns them into MP4 videos with your logo and colors, and saves as many as you want." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://fluxygram.app/pricing" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Fluxygram" />
     <meta property="og:title" content="Pricing — Fluxygram" />
-    <meta property="og:description" content="Fluxygram is free: the editor, the component and the agent skill. Pro adds unlimited saved diagrams, version history, link views and links you can turn off." />
+    <meta property="og:description" content="Make and share animated diagrams for free. Pro turns them into MP4 videos with your logo and colors, and saves as many as you want." />
     <meta property="og:url" content="https://fluxygram.app/pricing" />
     <meta property="og:image" content="https://fluxygram.app/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -38,8 +38,16 @@
 
     <main class="wrap pricing">
       <div class="pricing-head">
-        <h1 data-i18n="pricing.title">Free to make. Pro to keep.</h1>
-        <p data-i18n="pricing.lead">The editor, the component and the agent skill are free forever and open source. Pro is for keeping your diagrams in the cloud and sharing them with control.</p>
+        <div class="pricing-intro">
+        <h1 data-i18n="pricing.title">Turn your diagrams into videos with your brand.</h1>
+        <p data-i18n="pricing.lead">Making and sharing diagrams is free forever, and open source. Pro turns them into MP4 videos with your logo and colors, ready for your site, a talk or social media.</p>
+        </div>
+        <figure>
+          <video class="clip-video" data-clip width="1280" height="720" muted loop playsinline preload="none" poster="/clips/brand-en.webp" data-i18n-attr="aria-label:clip.alt"></video>
+          <figcaption data-i18n="clip.caption">Exported from the Fluxygram editor. Norte is a made-up brand.</figcaption>
+        </figure>
+      </div>
+      <div class="pricing-period">
         <div class="pricing-toggle" role="radiogroup" data-i18n-attr="aria-label:pricing.billing">
           <button type="button" role="radio" aria-checked="false" data-interval="month" data-i18n="pricing.monthly">Monthly</button>
           <button type="button" role="radio" aria-checked="true" data-interval="year"><span data-i18n="pricing.yearly">Yearly</span> <span class="pricing-save" data-i18n="pricing.save">save 20%</span></button>
@@ -59,6 +67,7 @@
             <li data-i18n="pricing.free.4">3 diagrams saved in your account</li>
             <li data-i18n="pricing.free.5">Short links to share</li>
             <li data-i18n="pricing.free.6">Small GIF export with the Fluxygram mark</li>
+            <li data-i18n="pricing.free.7">1 MP4 video without the mark, to try it</li>
           </ul>
           <a class="btn plan-cta" href="/play" data-i18n="pricing.free.cta">Open the editor</a>
         </section>
@@ -67,15 +76,15 @@
           <h2>Pro <span class="plan-tag" data-i18n="pricing.founder">Founder price</span></h2>
           <p class="plan-price"><strong id="proPrice">$4</strong> <span id="proPer" data-i18n="pricing.perMonth">/ month</span></p>
           <p class="plan-billed" id="proBilled" data-i18n="pricing.billedYearly">Billed $48 a year</p>
-          <p class="plan-for" data-i18n="pricing.pro.for">To keep everything and share with control.</p>
+          <p class="plan-for" data-i18n="pricing.pro.for">To present your work with your own brand.</p>
           <ul>
             <li data-i18n="pricing.pro.1">Everything in Free</li>
-            <li data-i18n="pricing.pro.2">Unlimited saved diagrams</li>
-            <li data-i18n="pricing.pro.3">Version history: open any earlier save</li>
-            <li data-i18n="pricing.pro.4">See how many times each link was opened</li>
-            <li data-i18n="pricing.pro.5">Links under your control: password, expiry date, always the latest version, or off</li>
-            <li data-i18n="pricing.pro.7">Export MP4 video up to 1080p and large GIFs, without the mark</li>
+            <li data-i18n="pricing.pro.7">Unlimited MP4 videos up to 1080p and large GIFs, without the mark</li>
             <li data-i18n="pricing.pro.8">Your brand: colors, font and logo in videos, HTML and short links</li>
+            <li data-i18n="pricing.pro.2">Unlimited saved diagrams</li>
+            <li data-i18n="pricing.pro.5">Links under your control: password, expiry date, always the latest version, or off</li>
+            <li data-i18n="pricing.pro.4">See how many times each link was opened</li>
+            <li data-i18n="pricing.pro.3">Version history: open any earlier save</li>
             <li data-i18n="pricing.pro.6">What comes next at the same price</li>
           </ul>
           <button type="button" class="btn btn-primary plan-cta" id="proCta" data-i18n="pricing.pro.cta">Go Pro</button>

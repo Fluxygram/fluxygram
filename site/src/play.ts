@@ -206,11 +206,17 @@ $('export').onclick = async () => {
   track('editor_export', 'html');
 };
 
-$('video').onclick = async () => {
+const openVideo = async (format?: 'mp4') => {
   if (!model.diagram.nodes.length) return toast(t('ed.needNodes'));
   const { openVideoExport } = await import('./editor/video');
-  await openVideoExport(clean(model.diagram), lang, slug(model.diagram.title));
+  await openVideoExport(clean(model.diagram), lang, slug(model.diagram.title), format);
 };
+$('video').onclick = () => void openVideo();
+// Vuelta del inicio de sesión que se pidió al exportar: el diálogo se abre donde quedó.
+if (new URLSearchParams(location.search).get('video') === 'mp4') {
+  history.replaceState(null, '', location.pathname);
+  void openVideo('mp4');
+}
 
 $('present').onclick = async () => {
   if (!model.diagram.nodes.length) return toast(t('ed.needNodes'));

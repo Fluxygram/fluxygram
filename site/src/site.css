@@ -120,6 +120,16 @@ code, pre { font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monos
 /* ---------- Secciones ---------- */
 section { padding: 72px 0; }
 .section-head { max-width: 640px; margin-bottom: 32px; }
+/* Video de muestra con marca (portada y precios) */
+.clip { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+@media (max-width: 860px) { .clip { grid-template-columns: 1fr; gap: 28px; } }
+.clip .section-head { margin-bottom: 0; }
+.clip-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.clip-note { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
+.clip figure { margin: 0; }
+.clip-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; }
+
 /* Casos de uso */
 .uses-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .uses-foot p { margin: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
@@ -352,10 +362,13 @@ main, .wordmark, footer { position: relative; z-index: 1; }
 
 /* ---------- Precios ---------- */
 .pricing { padding-top: 40px; padding-bottom: 80px; }
-.pricing-head { max-width: 640px; margin: 0 auto 40px; text-align: center; }
-.pricing-head h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.04em; }
-.pricing-head p { margin: 14px auto 0; color: var(--muted); font-size: 17px; max-width: 54ch; }
-.pricing-toggle { display: inline-flex; gap: 2px; margin-top: 28px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.pricing-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; margin-bottom: 32px; }
+.pricing-head figure { margin: 0; }
+.pricing-period { margin-bottom: 24px; text-align: center; }
+@media (max-width: 860px) { .pricing-head { grid-template-columns: 1fr; gap: 24px; } }
+.pricing-head h1 { margin: 0; font-size: clamp(32px, 4.4vw, 46px); line-height: 1.05; letter-spacing: -0.04em; }
+.pricing-head p { margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: 54ch; }
+.pricing-toggle { display: inline-flex; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .pricing-toggle button {
   padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
   transition: color 160ms ease, background-color 160ms ease, transform 140ms var(--ease-out);
